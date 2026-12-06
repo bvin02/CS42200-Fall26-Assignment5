@@ -1,0 +1,35 @@
+{
+  "started_utc": "2026-12-06T20:45:41.109978+00:00",
+  "finished_utc": "2026-12-06T20:45:46.699799+00:00",
+  "host": "Bhavins-MacBook-Air.local",
+  "platform": "macOS-26.3-arm64-arm-64bit",
+  "processor": "arm",
+  "logical_cpus": 8,
+  "python": "3.12.2",
+  "torch": "2.12.0",
+  "backend": "gloo",
+  "init_method": "tcp://127.0.0.1:<ephemeral port>",
+  "network": "single host, loopback TCP; no physical ring",
+  "timing": "barrier, then earliest monotonic start to latest monotonic finish across ranks; barriers and timestamp reductions excluded",
+  "allgather_message_bytes": "total output bytes across ranks; each rank starts with message_bytes/ranks",
+  "broadcast_message_bytes": "root payload bytes",
+  "ranks": [
+    2,
+    4,
+    8
+  ],
+  "message_sizes": [
+    1024,
+    16384,
+    262144,
+    1048576,
+    8388608
+  ],
+  "fixed_ranks": 8,
+  "fixed_message_bytes": 1048576,
+  "warmups": 2,
+  "repetitions": 5,
+  "seed": 422,
+  "samples": 175,
+  "correctness": "full tensor equality checked after every warmup and measured trial on every rank"
+}

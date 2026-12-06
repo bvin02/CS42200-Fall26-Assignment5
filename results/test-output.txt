@@ -1,0 +1,18 @@
+test_exchange_schedules_double_without_overlap (test_collectives.CollectiveTests.test_exchange_schedules_double_without_overlap) ... ok
+test_real_gloo_collectives_on_two_four_eight_ranks (test_collectives.CollectiveTests.test_real_gloo_collectives_on_two_four_eight_ranks) ... ok
+test_swing_eight_rank_peer_order_matches_lecture (test_collectives.CollectiveTests.test_swing_eight_rank_peer_order_matches_lecture) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.129s
+
+OK
+results/plots/allgather_vs_size.png
+results/plots/allgather_vs_ranks.png
+results/plots/broadcast_vs_size.png
+results/plots/broadcast_vs_ranks.png
+Validated 175 raw samples in 35 configurations
+results/plots/allgather_vs_size.png
+results/plots/allgather_vs_ranks.png
+results/plots/broadcast_vs_size.png
+results/plots/broadcast_vs_ranks.png
+results/report.pdf
