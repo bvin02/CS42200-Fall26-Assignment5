@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import inspect
 import re
+import statistics
 from pathlib import Path
 
 import matplotlib
@@ -32,7 +34,7 @@ def source_link(module, function) -> str:
     return f"{REPO}/blob/main/{filename}#L{start}-L{start + len(lines) - 1}"
 
 
-def report_markdown(metadata: dict, rows: list[dict]) -> str:
+def report_markdown(metadata: dict, rows: list[dict], output_dir: Path) -> str:
     lookup = {(r["operation"], r["algorithm"], r["ranks"], r["message_bytes"]): r
               for r in rows}
 
@@ -65,6 +67,31 @@ def report_markdown(metadata: dict, rows: list[dict]) -> str:
     swing_large = lookup["allgather", "swing", p, sizes[-1]]["median_ms"]
     binary_large = lookup["broadcast", "binary_tree", p, sizes[-1]]["median_ms"]
     binomial_large = lookup["broadcast", "binomial_tree", p, sizes[-1]]["median_ms"]
+    diagnostic_note = ""
+    diagnostic_path = output_dir / "diagnostics" / "p4_repeat_raw_timings.csv"
+    if diagnostic_path.is_file():
+        with diagnostic_path.open(newline="") as stream:
+            diagnostic = list(csv.DictReader(stream))
+        repeat = [float(row["completion_seconds"]) * 1000 for row in diagnostic
+                  if row["operation"] == "allgather" and row["algorithm"] == "swing"
+                  and int(row["ranks"]) == 4 and int(row["message_bytes"]) == 1048576]
+        if len(repeat) != 10 or len(diagnostic) != 50:
+            raise ValueError("Incomplete 4-rank diagnostic dataset")
+        original = lookup["allgather", "swing", 4, 1048576]
+        diagnostic_note = (
+            "The saved 4-rank Swing result at 1 MiB is nonmonotonic: "
+            f"median {original['median_ms']:.3f} ms, range "
+            f"{original['min_ms']:.3f}-{original['max_ms']:.3f} ms, compared with "
+            "the saved 8-rank median of "
+            f"{lookup['allgather', 'swing', 8, 1048576]['median_ms']:.3f} ms. "
+            "A separate live 10-trial rerun at 4 ranks measured median "
+            f"{statistics.median(repeat):.3f} ms, range "
+            f"{min(repeat):.3f}-{max(repeat):.3f} ms. "
+            "This indicates run-to-run variation; it does not establish that "
+            "4 ranks are inherently slower than 8. The rerun is saved under "
+            "`results/diagnostics/` and is excluded from the original "
+            "175-sample plots and tables."
+        )
     source_links = (
         f"[ring AllGather]({source_link(collectives, collectives.allgather_ring)}), "
         f"[recursive doubling]({source_link(collectives, collectives.allgather_recursive_doubling)}), "
@@ -119,6 +146,8 @@ At fixed {fixed // (1024 * 1024)} MiB total output, median completion time was:
 
 At 1 KiB and 8 ranks, recursive doubling and Swing finish in fewer stages than ring. At 8 MiB, ring's median was {ring_large:.3f} ms versus Swing's {swing_large:.3f} ms. The doubling implementations pack and unpack growing noncontiguous block sets, whereas ring sends tensor views of one block. On this single-host Gloo setup, that extra copying can outweigh the lower stage count. It is not a measurement of Swing on the torus networks it was designed for.
 
+{diagnostic_note}
+
 ## 4. Broadcast results
 
 Median completion time at {p} ranks (milliseconds):
@@ -152,11 +181,12 @@ python3 -m venv .venv
 .venv/bin/python benchmark.py --output results
 .venv/bin/python analyze.py --output results
 .venv/bin/python render_report.py --output results
+.venv/bin/python audit_results.py
 ```
 
 Code links: {source_links}
 
-Saved evidence: `results/raw_timings.csv`, `results/summary.csv`, `results/metadata.json`, and four plots in `results/plots/`. Run timestamp: {metadata['started_utc']} to {metadata['finished_utc']}.
+Saved evidence: `results/raw_timings.csv`, `results/summary.csv`, `results/metadata.json`, four plots in `results/plots/`, and the separate diagnostic under `results/diagnostics/`. Run timestamp: {metadata['started_utc']} to {metadata['finished_utc']}.
 
 AI assistance was used to draft and check the code and report. I reviewed the implementations and am responsible for explaining them.
 """
@@ -310,7 +340,7 @@ def main() -> None:
     analyze.plot_summary(args.output, metadata, summary)
     source = args.output / "report.md"
     output = args.output / "report.pdf"
-    source.write_text(report_markdown(metadata, summary))
+    source.write_text(report_markdown(metadata, summary, args.output))
     register_fonts()
     doc = SimpleDocTemplate(str(output), pagesize=letter, leftMargin=.65 * inch,
                             rightMargin=.65 * inch, topMargin=.62 * inch,

@@ -11,3 +11,4 @@ elif [[ -n "${1:-}" ]]; then
 fi
 "$A5_PYTHON_BIN" analyze.py --output results
 "$A5_PYTHON_BIN" render_report.py --output results
+"$A5_PYTHON_BIN" audit_results.py

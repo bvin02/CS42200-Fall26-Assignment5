@@ -48,6 +48,8 @@ At fixed 1 MiB total output, median completion time was:
 
 At 1 KiB and 8 ranks, recursive doubling and Swing finish in fewer stages than ring. At 8 MiB, ring's median was 6.251 ms versus Swing's 15.714 ms. The doubling implementations pack and unpack growing noncontiguous block sets, whereas ring sends tensor views of one block. On this single-host Gloo setup, that extra copying can outweigh the lower stage count. It is not a measurement of Swing on the torus networks it was designed for.
 
+The saved 4-rank Swing result at 1 MiB is nonmonotonic: median 2.898 ms, range 1.783-5.061 ms, compared with the saved 8-rank median of 2.434 ms. A separate live 10-trial rerun at 4 ranks measured median 1.631 ms, range 1.336-1.910 ms. This indicates run-to-run variation; it does not establish that 4 ranks are inherently slower than 8. The rerun is saved under `results/diagnostics/` and is excluded from the original 175-sample plots and tables.
+
 ## 4. Broadcast results
 
 Median completion time at 8 ranks (milliseconds):
@@ -87,10 +89,11 @@ python3 -m venv .venv
 .venv/bin/python benchmark.py --output results
 .venv/bin/python analyze.py --output results
 .venv/bin/python render_report.py --output results
+.venv/bin/python audit_results.py
 ```
 
 Code links: [ring AllGather](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L50-L59), [recursive doubling](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L76-L81), [Swing peer and exchange](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L18-L24), [Swing AllGather](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L84-L88), [binary tree](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L91-L98), [binomial tree](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/collectives.py#L101-L110), [benchmark worker](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/benchmark.py#L64-L112), and [analysis and plots](https://github.com/bvin02/CS42200-Fall26-Assignment5/blob/main/analyze.py#L71-L116).
 
-Saved evidence: `results/raw_timings.csv`, `results/summary.csv`, `results/metadata.json`, and four plots in `results/plots/`. Run timestamp: 2026-12-06T20:45:41.109978+00:00 to 2026-12-06T20:45:46.699799+00:00.
+Saved evidence: `results/raw_timings.csv`, `results/summary.csv`, `results/metadata.json`, four plots in `results/plots/`, and the separate diagnostic under `results/diagnostics/`. Run timestamp: 2026-12-06T20:45:41.109978+00:00 to 2026-12-06T20:45:46.699799+00:00.
 
 AI assistance was used to draft and check the code and report. I reviewed the implementations and am responsible for explaining them.

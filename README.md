@@ -57,15 +57,20 @@ median of five runs, with interquartile-range bars.
 - `benchmark.py` - process-group setup, correctness checks, and raw timing
 - `analyze.py` - coverage validation, summary, and four plots
 - `render_report.py` - generates the Markdown source and PDF report
+- `audit_results.py` - independently checks raw coverage, statistics, report tables, and PDF links
 - `tests/test_collectives.py` - schedule checks and live Gloo integration test
 - `results/raw_timings.csv` - 175 measured, successful completion times
 - `results/summary.csv` - medians, interquartile ranges, and other statistics
 - `results/metadata.json` - exact environment and benchmark configuration
 - `results/report.pdf` - the single Brightspace submission PDF
+- `results/diagnostics/` - separate live 4-rank, 1 MiB repeat run (50 samples)
 
 The maximum saved message size is 8 MiB. Larger repeated sweeps aborted with
 Gloo transport errors on this macOS build, so no failed or partial timing
 data was included. The optional physical-switch ring bonus was not performed.
+The saved 4-rank Swing 1 MiB result is unusually high; the separate repeat
+run and its interpretation are documented in the report. The original
+175-sample dataset and plots have not been replaced with the repeat values.
 
 ## Submit
 

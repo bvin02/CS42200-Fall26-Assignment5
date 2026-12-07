@@ -1,0 +1,29 @@
+{
+  "started_utc": "2026-12-07T02:54:11.611512+00:00",
+  "finished_utc": "2026-12-07T02:54:13.065281+00:00",
+  "host": "pal-nat186-87-99.itap.purdue.edu",
+  "platform": "macOS-26.3-arm64-arm-64bit",
+  "processor": "arm",
+  "logical_cpus": 8,
+  "python": "3.12.2",
+  "torch": "2.12.0",
+  "backend": "gloo",
+  "init_method": "tcp://127.0.0.1:<ephemeral port>",
+  "network": "single host, loopback TCP; no physical ring",
+  "timing": "barrier, then earliest monotonic start to latest monotonic finish across ranks; barriers and timestamp reductions excluded",
+  "allgather_message_bytes": "total output bytes across ranks; each rank starts with message_bytes/ranks",
+  "broadcast_message_bytes": "root payload bytes",
+  "ranks": [
+    4
+  ],
+  "message_sizes": [
+    1048576
+  ],
+  "fixed_ranks": 4,
+  "fixed_message_bytes": 1048576,
+  "warmups": 2,
+  "repetitions": 10,
+  "seed": 422,
+  "samples": 50,
+  "correctness": "full tensor equality checked after every warmup and measured trial on every rank"
+}
